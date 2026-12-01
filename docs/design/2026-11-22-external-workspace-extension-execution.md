@@ -31,7 +31,10 @@ The custom definition must explicitly select a public Shell profile admitted by
 the deployment. Its ID, revision, digest, model, instructions and approval mode
 remain the Session's execution identity; the request cannot override that profile.
 Creation, Turn admission, Worker attachment and storage ownership all check that
-same identity and the registered extension capability. Files-only definitions
+same identity and the registered extension capability. The public Shell lane
+admits the built-in identity and any pinned definition alike, and both are held
+to the pinned developer extension capability digest on the Worker they reattach
+to; a non-developer capability is refused for either. Files-only definitions
 remain files-only and cannot acquire package execution by supplying extension pins.
 
 Definition preparation and bootstrap download do not activate extensions. The

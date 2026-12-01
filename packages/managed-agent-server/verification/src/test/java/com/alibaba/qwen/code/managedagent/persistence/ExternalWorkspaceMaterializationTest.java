@@ -530,28 +530,15 @@ class ExternalWorkspaceMaterializationTest {
     }
 
     private void configureExternalFiles(AnnotationConfigApplicationContext context) {
-        properties.getHarness().setWorkspaceFilesEnabled(true);
-        properties.getHarness().setEnabled(true);
-        properties.getSessionStore().setEnabled(true);
-        properties.getRuntimeBroker().setEnabled(true);
-        properties.getRuntimeBroker().setTrustedLocalRebootRecovery(false);
-        properties.getRuntimeBroker().setExternalProviderUrl("http://provider.invalid");
-        properties.getRuntimeBroker().setProvisioner("external-workspace");
-        properties.getRuntimeBroker().setExternalProviderToken("provider-token-for-tests");
-        properties.getRuntimeBroker().setExternalProviderId("provider");
-        properties.getRuntimeBroker().setWorkspaceCwd("/worker/workspace");
-        properties.getRuntimeBroker().setWorkspaceId("workspace");
+        configureExternalBase(context);
         var harness = mock(HarnessConnector.class);
         when(harness.isAvailable()).thenReturn(true);
         when(harness.isWorkspaceFilesAvailable()).thenReturn(true);
         when(harness.supportsLifecycle(WorkspaceToolProfiles.EXTERNAL_FILES)).thenReturn(true);
         var warmer = mock(RuntimeWarmer.class);
         when(warmer.supportsWorkspaceClose(WorkspaceToolProfiles.EXTERNAL_FILES)).thenReturn(true);
-        context.registerBean(ManagedAgentProperties.class, () -> properties);
-        context.registerBean(ExternalStorageRegistrationStore.class, () -> registrations);
         context.registerBean(HarnessConnector.class, () -> harness);
         context.registerBean(RuntimeWarmer.class, () -> warmer);
-        context.registerBean(ManagedWorkspaceRegistry.class, () -> registry);
         context.refresh();
         store.materialize("tenant", "workspace", "Name", "owner", "key");
     }
@@ -901,24 +888,14 @@ class ExternalWorkspaceMaterializationTest {
 
     private HarnessConnector configureExternalExtensions(AnnotationConfigApplicationContext context, ExtensionPackages packages) {
         store.materialize("tenant", "workspace", "Name", "owner", "materialize");
-        properties.getHarness().setEnabled(true);
         properties.getHarness().setApprovalMode("default");
-        properties.getHarness().setWorkspaceFilesEnabled(true);
         properties.getHarness().setWorkspaceShellEnabled(true);
-        properties.getSessionStore().setEnabled(true);
-        properties.getRuntimeBroker().setEnabled(true);
-        properties.getRuntimeBroker().setProvisioner("external-workspace");
-        properties.getRuntimeBroker().setTrustedLocalRebootRecovery(false);
-        properties.getRuntimeBroker().setExternalProviderUrl("http://provider.invalid");
-        properties.getRuntimeBroker().setExternalProviderToken("provider-token-for-tests");
-        properties.getRuntimeBroker().setExternalProviderId("provider");
-        properties.getRuntimeBroker().setWorkspaceCwd("/worker/workspace");
-        properties.getRuntimeBroker().setWorkspaceId("workspace");
         properties.getExtensions().setEnabled(true);
         properties.getToolPublication().setEnabled(true);
         properties.getManagedExtensions().setEnabled(true);
         properties.getManagedExtensions().setMode("developer-process-group");
         properties.getManagedExtensions().setCacheDirectory("/worker/extension-cache");
+        configureExternalBase(context);
         var harness = mock(HarnessConnector.class);
         var warmer = mock(RuntimeWarmer.class);
         for (String profile : List.of(WorkspaceToolProfiles.SHELL, WorkspaceToolProfiles.EXTERNAL_FILES)) {
@@ -928,14 +905,34 @@ class ExternalWorkspaceMaterializationTest {
         when(harness.isAvailable()).thenReturn(true);
         when(harness.isWorkspaceFilesAvailable()).thenReturn(true);
         when(harness.supportsSessionExtensions()).thenReturn(true);
-        context.registerBean(ManagedAgentProperties.class, () -> properties);
-        context.registerBean(ExternalStorageRegistrationStore.class, () -> registrations);
         context.registerBean(HarnessConnector.class, () -> harness);
         context.registerBean(RuntimeWarmer.class, () -> warmer);
-        context.registerBean(ManagedWorkspaceRegistry.class, () -> registry);
         context.registerBean(ManagedArtifactReader.class, () -> mock(ManagedArtifactReader.class));
         context.registerBean(ExtensionPackages.class, () -> packages);
         return harness;
+    }
+
+    /**
+     * The external Workspace properties and bean registrations both external
+     * fixture helpers share, so a property added for one cannot leave the other
+     * running a different configuration. Callers add their harness/warmer mocks
+     * and refresh.
+     */
+    private void configureExternalBase(AnnotationConfigApplicationContext context) {
+        properties.getHarness().setEnabled(true);
+        properties.getHarness().setWorkspaceFilesEnabled(true);
+        properties.getSessionStore().setEnabled(true);
+        properties.getRuntimeBroker().setEnabled(true);
+        properties.getRuntimeBroker().setTrustedLocalRebootRecovery(false);
+        properties.getRuntimeBroker().setExternalProviderUrl("http://provider.invalid");
+        properties.getRuntimeBroker().setProvisioner("external-workspace");
+        properties.getRuntimeBroker().setExternalProviderToken("provider-token-for-tests");
+        properties.getRuntimeBroker().setExternalProviderId("provider");
+        properties.getRuntimeBroker().setWorkspaceCwd("/worker/workspace");
+        properties.getRuntimeBroker().setWorkspaceId("workspace");
+        context.registerBean(ManagedAgentProperties.class, () -> properties);
+        context.registerBean(ExternalStorageRegistrationStore.class, () -> registrations);
+        context.registerBean(ManagedWorkspaceRegistry.class, () -> registry);
     }
 
     @Test

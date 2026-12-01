@@ -207,6 +207,17 @@ class ExternalWorkspaceOwnershipTest {
     }
 
     @Test
+    void pinnedShellCannotReattachThroughANonDeveloperCapability() throws Exception {
+        var saved = pinSession("agent_" + "a".repeat(32), "b".repeat(64), WorkspaceToolProfiles.SHELL);
+        var owner = jdbc.queryForMap("SELECT * FROM ma_storage_owner");
+        assertThatThrownBy(() -> ownership.claim(context, session, binding, bindings))
+                .isInstanceOfSatisfying(RuntimeBrokerException.class,
+                        error -> assertThat(error.getCode()).isEqualTo("workspace_close_identity_unverified"));
+        assertThat(jdbc.queryForMap("SELECT * FROM ma_storage_owner")).isEqualTo(owner);
+        assertThat(memberStorageKey(session)).isNull();
+    }
+
+    @Test
     void pinnedShellCannotAcquireAFileOnlyWorker() {
         pinSession("agent_" + "a".repeat(32), "b".repeat(64), WorkspaceToolProfiles.SHELL);
         var owner = jdbc.queryForMap("SELECT * FROM ma_storage_owner");
