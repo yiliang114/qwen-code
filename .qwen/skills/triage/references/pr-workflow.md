@@ -140,8 +140,9 @@ Then **stop**. This is a wall, not a guideline.
 **Provider listings in official docs.** If the diff adds a named third-party
 provider setup guide, endpoint example, or signup link recommending a provider,
 escalate for maintainer review under the provider listing policy in the base
-branch's `CONTRIBUTING.md`. Apply the Stage 0 escalation path even for docs-only
-PRs. Generic protocol documentation can proceed through normal triage.
+branch's `CONTRIBUTING.md`. Escalate to a maintainer even for docs-only PRs
+(the same escalation as a Stage 0 Tier 2 core change). Generic protocol
+documentation can proceed through normal triage.
 
 ### Stage 1: Gate (Template + Direction + Solution Review)
 

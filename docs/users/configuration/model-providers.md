@@ -386,8 +386,8 @@ When pointing an entry at a hosted OpenAI-compatible gateway, set `baseUrl` to t
 
 Things to know when configuring custom OpenAI-compatible endpoints:
 
-- **Model defaults are looked up by normalized model ID.** For an ID such as `vendor/model-name`, Qwen Code strips the slash prefix before looking up the context window, output limit, and input modalities. When the lookup has no match, Qwen Code uses generic defaults.
-- **Match the configuration to your endpoint.** Pin `generationConfig.contextWindowSize` if the endpoint serves a smaller window. For most models, set `generationConfig.modalities` to override the inferred input support. For example, `{ "image": true }` enables image input, while `{}` selects text-only input. Models with enforced input modalities, such as IDs beginning with `MiniMax-M3`, keep their built-in values.
+- **Model defaults are looked up by normalized model ID.** Qwen Code normalizes the ID before lookup: it keeps the final path segment after the last `/` (so `vendor/model-name` looks up `model-name`), strips `:tag` suffixes and `|` variants, and collapses whitespace. IDs without a slash prefix (such as `vendor.model-name`) are not stripped and fall back to generic defaults when no entry matches.
+- **Match the configuration to your endpoint.** Pin `generationConfig.contextWindowSize` if the endpoint serves a smaller window. For most models, set `generationConfig.modalities` to override the inferred input support. For example, `{ "image": true }` enables image input, while `{}` selects text-only input. Models with enforced input modalities, such as IDs beginning with `MiniMax-M3`, keep their built-in values. This enforced override applies to custom `openai` entries only; `QWEN_SUBSCRIPTION` entries are not forced to the built-in modalities.
 
 ### Oracle Cloud Infrastructure (OCI) Generative AI
 

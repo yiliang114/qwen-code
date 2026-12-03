@@ -155,7 +155,7 @@ A built-in preset or a named third-party section in official documentation (such
 
 **Shared vetting requirements**
 
-Maintainers apply the following criteria when considering a new Tier 1 preset or a named setup guide. An aggregator must have an approved Tier 1 preset before it can be listed in official docs. Proposals for a first preset are reviewed directly against these criteria.
+A **Tier 1** provider has passed the shared criteria below and is endorsed either as a built-in preset or as a named setup guide in official documentation. Maintainers apply the following criteria when considering a new Tier 1 preset or a named setup guide. An aggregator must have an approved Tier 1 preset before it can be listed in official docs. Proposals for a first preset are reviewed directly against these criteria.
 
 - **Affiliation Disclosure** — PR author must disclose any employment, commercial, or maintenance relationship with the provider.
 - **Operational Maturity** — publicly operational with an established domain and demonstrated uptime; a verifiable operating entity and public status page or SLA are preferred.
