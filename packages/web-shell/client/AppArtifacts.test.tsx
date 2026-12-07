@@ -98,6 +98,98 @@ describe('artifact panel fullscreen', () => {
     ).toBeNull();
   });
 
+  // The VS Code host hand-off (`onWorkspaceFileOpen`) routes through the same
+  // stat guard as the in-app preview. These pin the wiring in App that decides
+  // whether the host is told to open.
+  it('hands a regular file to the host after a stat', async () => {
+    const onWorkspaceFileOpen = vi.fn();
+    mockWorkspace.capabilities = {
+      workspaceCwd: '/tmp/project',
+      workspaces: [
+        { id: 'primary', cwd: '/tmp/project', primary: true, trusted: true },
+      ],
+    } as typeof mockWorkspace.capabilities;
+    mockWorkspaceActions.stat.mockResolvedValueOnce({
+      kind: 'stat',
+      path: 'notes.md',
+      type: 'file',
+      sizeBytes: 0,
+      modifiedMs: 0,
+    });
+    renderApp({ onWorkspaceFileOpen });
+    await flush();
+
+    await act(async () => {
+      testState.latestMessageListProps?.onAttachmentPreview?.({
+        name: 'notes.md',
+        workspacePath: 'notes.md',
+      });
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(mockWorkspaceActions.stat).toHaveBeenCalledWith('notes.md');
+    expect(onWorkspaceFileOpen).toHaveBeenCalledWith('notes.md');
+  });
+
+  it('does not hand a directory to the host', async () => {
+    const onWorkspaceFileOpen = vi.fn();
+    mockWorkspace.capabilities = {
+      workspaceCwd: '/tmp/project',
+      workspaces: [
+        { id: 'primary', cwd: '/tmp/project', primary: true, trusted: true },
+      ],
+    } as typeof mockWorkspace.capabilities;
+    mockWorkspaceActions.stat.mockResolvedValueOnce({
+      kind: 'stat',
+      path: 'docs',
+      type: 'directory',
+      sizeBytes: 0,
+      modifiedMs: 0,
+    });
+    renderApp({ onWorkspaceFileOpen });
+    await flush();
+
+    await act(async () => {
+      testState.latestMessageListProps?.onAttachmentPreview?.({
+        name: 'docs',
+        workspacePath: 'docs',
+      });
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(mockWorkspaceActions.stat).toHaveBeenCalledWith('docs');
+    expect(onWorkspaceFileOpen).not.toHaveBeenCalled();
+  });
+
+  it('toasts a stat failure instead of handing the path to the host', async () => {
+    const onToast = vi.fn();
+    const onWorkspaceFileOpen = vi.fn();
+    mockWorkspace.capabilities = {
+      workspaceCwd: '/tmp/project',
+      workspaces: [
+        { id: 'primary', cwd: '/tmp/project', primary: true, trusted: true },
+      ],
+    } as typeof mockWorkspace.capabilities;
+    mockWorkspaceActions.stat.mockRejectedValueOnce(new Error('file deleted'));
+    renderApp({ onWorkspaceFileOpen, onToast });
+    await flush();
+
+    await act(async () => {
+      testState.latestMessageListProps?.onAttachmentPreview?.({
+        name: 'notes.md',
+        workspacePath: 'notes.md',
+      });
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(mockWorkspaceActions.stat).toHaveBeenCalledWith('notes.md');
+    expect(onWorkspaceFileOpen).not.toHaveBeenCalled();
+    expect(onToast).toHaveBeenCalledWith('error', 'file deleted');
+  });
+
   it('reloads the current file when reopening its active tool preview tab', async () => {
     mockWorkspace.capabilities = {
       workspaceCwd: '/tmp/project',

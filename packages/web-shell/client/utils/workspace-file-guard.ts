@@ -10,10 +10,11 @@ import { formatError } from './errorDetail.js';
 
 /**
  * Stats a workspace file and invokes `onOpen` only when it is a regular file
- * and the captured session owner is still current. A directory or a deleted
- * file never reaches `onOpen`; a stat failure surfaces through `onFailure`
- * unless `silentUnavailable` is set. When the artifact workspace cannot be
- * stat'd (different cwd or no stat actions), it opens directly (#10585 R3-14).
+ * and the captured session owner is still current. When the artifact workspace
+ * can be stat'd, a directory or a deleted file never reaches `onOpen`; a stat
+ * failure surfaces through `onFailure` unless `silentUnavailable` is set.
+ * Otherwise (different cwd or no stat actions) it opens directly
+ * (#10585 R3-14).
  */
 export function statWorkspaceFile(options: {
   statActions: ArtifactWorkspaceActions | undefined;
