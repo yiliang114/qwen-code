@@ -1698,7 +1698,10 @@ export const ToolLine = memo(function ToolLine({
   // When a long description is expanded we move it out of the header into a
   // wrapped block below, so the header drops its single-line copy.
   const descExpandable = !isTodo && isDescriptionExpandable(description);
-  const expandable = !isForcedExpanded && !locksPendingEditApproval;
+  // A locked row must stay unopenable, but one the user already opened has to
+  // remain closeable or it becomes open-but-dead while the approval is pending.
+  const expandable =
+    !isForcedExpanded && (!locksPendingEditApproval || expanded);
   const interactive = opensMonitorDetails || expandable;
   const toggleExpanded = () => {
     userToggledRef.current = true;

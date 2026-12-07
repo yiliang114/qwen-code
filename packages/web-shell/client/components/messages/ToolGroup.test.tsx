@@ -5549,4 +5549,92 @@ describe('manual toggle vs a pending edit approval', () => {
         ?.getAttribute('aria-expanded'),
     ).toBe('false');
   });
+
+  it('keeps a row the user collapsed when a non-host-owned approval arrives', () => {
+    const tool = makeTool({
+      toolName: 'Edit',
+      status: 'in_progress',
+      content: [
+        { type: 'diff', oldText: 'old content', newText: 'new content' },
+      ],
+    });
+    const approval: PermissionRequest = {
+      id: 'perm-3',
+      toolCallId: tool.callId,
+      toolName: 'Edit',
+      hasDiffPreview: false,
+      content: [],
+      options: [],
+    };
+    const { container, render } = renderToggleable(tool, null);
+
+    // An in-progress edit auto-expands; the user collapses it.
+    const header = container.querySelector<HTMLElement>(
+      '[role="button"][aria-expanded]',
+    );
+    expect(header?.getAttribute('aria-expanded')).toBe('true');
+    act(() => {
+      header!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    });
+    expect(header?.getAttribute('aria-expanded')).toBe('false');
+
+    // A non-host-owned approval arrives (`hasDiffPreview: false` keeps the
+    // lock from engaging), so the `!wasLocked` arm of the unlock effect is the
+    // only thing stopping the arrival from re-expanding the row.
+    render(approval);
+    expect(
+      container
+        .querySelector('[role="button"][aria-expanded]')
+        ?.getAttribute('aria-expanded'),
+    ).toBe('false');
+  });
+
+  it('lets a row the user opened close while the approval lock is held', () => {
+    const tool = makeTool({
+      toolName: 'Edit',
+      status: 'completed',
+      rawOutput: 'edited',
+    });
+    const approval: PermissionRequest = {
+      id: 'perm-4',
+      toolCallId: tool.callId,
+      toolName: 'Edit',
+      hasDiffPreview: true,
+      content: [],
+      options: [],
+    };
+    const { container, render } = renderToggleable(tool, null);
+
+    // A completed edit starts collapsed; the user opens it.
+    const header = container.querySelector<HTMLElement>(
+      '[role="button"][aria-expanded]',
+    );
+    expect(header?.getAttribute('aria-expanded')).toBe('false');
+    act(() => {
+      header!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    });
+    expect(
+      container
+        .querySelector('[role="button"][aria-expanded]')
+        ?.getAttribute('aria-expanded'),
+    ).toBe('true');
+
+    // A host-owned diff preview locks the row, but one the user already opened
+    // must stay closeable instead of becoming open-but-dead.
+    render(approval);
+    const lockedHeader = container.querySelector<HTMLElement>(
+      '[role="button"][aria-expanded]',
+    );
+    expect(lockedHeader).not.toBeNull();
+    expect(lockedHeader?.getAttribute('aria-expanded')).toBe('true');
+
+    act(() => {
+      lockedHeader!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    });
+    // Collapsed and still locked: the row is no longer interactive, exactly
+    // like a never-opened row under the lock.
+    expect(
+      container.querySelector('[role="button"][aria-expanded]'),
+    ).toBeNull();
+  });
 });
